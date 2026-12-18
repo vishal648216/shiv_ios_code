@@ -10,14 +10,43 @@ workflows:
     scripts:
       - name: Get Flutter packages
         script: flutter pub get
-      - name: Build iOS release (signed - requires certificates in Codemagic)
-        script: flutter build ios --release
+      - name: Build iOS release (unsigned - works without certificates)
+        script: flutter build ios --release --no-codesign
+      - name: Verify build output
+        script: |
+          echo "Checking build output..."
+          ls -la build/ios/iphoneos/
+          if [ -d "build/ios/iphoneos/Runner.app" ]; then
+            echo "✅ Runner.app found at build/ios/iphoneos/Runner.app"
+            APP_PATH="build/ios/iphoneos/Runner.app"
+          elif [ -d "build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app" ]; then
+            echo "✅ Runner.app found at archive path"
+            APP_PATH="build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app"
+          else
+            echo "❌ Runner.app NOT FOUND!"
+            find build -name "Runner.app" -type d 2>/dev/null
+            exit 1
+          fi
       - name: Create IPA
         script: |
-          cd build/ios/archive/Runner.xcarchive/Products/Applications
+          APP_PATH=$(find build -name "Runner.app" -type d | head -1)
+          echo "Using APP_PATH: $APP_PATH"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "❌ Runner.app not found!"
+            exit 1
+          fi
+          # Verify it's a valid app bundle
+          if [ ! -f "$APP_PATH/Info.plist" ]; then
+            echo "❌ Invalid app bundle - no Info.plist"
+            exit 1
+          fi
+          echo "✅ Valid app bundle found"
+          ls -la "$APP_PATH"
+          # Create IPA
           mkdir -p Payload
-          cp -r Runner.app Payload/
-          zip -r ../../../../../shiv_online_service_app.ipa Payload/
+          cp -r "$APP_PATH" Payload/
+          zip -r shiv_online_service_app.ipa Payload/
+          echo "✅ IPA created: $(ls -lh shiv_online_service_app.ipa)"
     artifacts:
       - shiv_online_service_app.ipa
     publishing:
