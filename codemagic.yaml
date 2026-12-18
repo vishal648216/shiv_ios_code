@@ -10,9 +10,7 @@ workflows:
     scripts:
       - name: Get Flutter packages
         script: flutter pub get
-      - name: Install CocoaPods dependencies
-        script: cd ios && pod install && cd ..
-      - name: Build iOS release
+      - name: Build iOS release (auto runs pod install)
         script: flutter build ios --release --no-codesign
       - name: Create IPA (unsigned)
         script: |
