@@ -19,8 +19,7 @@ workflows:
           cp -r Runner.app Payload/
           zip -r ../../../shiv_online_service_app.ipa Payload/
     artifacts:
-      - build/ios/iphoneos/shiv_online_service_app.ipa
-      - /tmp/shiv_online_service_app.ipa
+      - shiv_online_service_app.ipa
     publishing:
       email:
         recipients:
