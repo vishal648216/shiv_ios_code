@@ -10,17 +10,16 @@ workflows:
     scripts:
       - name: Get Flutter packages
         script: flutter pub get
-      - name: Build iOS release (auto runs pod install)
-        script: flutter build ios --release --no-codesign
-      - name: Create IPA (unsigned)
+      - name: Build iOS release (signed - requires certificates in Codemagic)
+        script: flutter build ios --release
+      - name: Create IPA
         script: |
-          cd build/ios/iphoneos
+          cd build/ios/archive/Runner.xcarchive/Products/Applications
           mkdir -p Payload
           cp -r Runner.app Payload/
-          zip -r ../../../shiv_online_service_app.ipa Payload/
+          zip -r ../../../../../shiv_online_service_app.ipa Payload/
     artifacts:
-      - build/ios/iphoneos/shiv_online_service_app.ipa
-      - /tmp/shiv_online_service_app.ipa
+      - shiv_online_service_app.ipa
     publishing:
       email:
         recipients:
